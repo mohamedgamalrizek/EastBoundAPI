@@ -33,7 +33,13 @@ class SaveWorkflowRequest extends FormRequest
                 'items.*' => ['array:service_type,description,supplier_id,service_date,quantity,unit_cost,unit_price'],
                 'items.*.service_type' => ['required', Rule::in(['hotel', 'transport', 'guide', 'activity', 'domestic_flight'])],
                 'items.*.description' => ['required', 'string', 'max:1000'],
-                'items.*.supplier_id' => ['nullable', 'integer', 'exists:suppliers,id'],
+                'items.*.supplier_id' => ['nullable', 'integer', function ($attribute, $value, $fail) {
+                    $service = $this->input(str_replace('.supplier_id', '.service_type', $attribute));
+                    $type = is_string($service) ? (\App\Models\Supplier::SERVICE_TYPES[$service] ?? null) : null;
+                    if (! $type || ! \App\Models\Supplier::whereKey($value)->where('type', $type)->exists()) {
+                        $fail('The selected vendor does not provide this service.');
+                    }
+                }],
                 'items.*.service_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:starts_on', 'before_or_equal:ends_on'],
                 'items.*.quantity' => ['required', 'integer', 'min:1', 'max:10000'],
                 'items.*.unit_cost' => ['required', 'numeric', 'min:0', 'max:9999999'],

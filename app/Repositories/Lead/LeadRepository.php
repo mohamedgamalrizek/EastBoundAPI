@@ -72,6 +72,53 @@ class LeadRepository implements LeadInterface
         }
     }
 
+    public function convertCustomer($id)
+    {
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($id) {
+            $lead = $this->model::lockForUpdate()->findOrFail($id);
+            if ($lead->customer_id) {
+                return $this->responseWithSuccess('This lead has already been switched to a customer.');
+            }
+
+            $notes = collect([
+                "Converted from lead #{$lead->id}",
+                $lead->notes,
+                $lead->comments,
+                $lead->country ? "Country: {$lead->country}" : null,
+                $lead->language ? "Language: {$lead->language}" : null,
+                $lead->interest ? "Interest: {$lead->interest}" : null,
+            ])->filter()->implode("\n\n");
+
+            $customer = \App\Models\Customer::create([
+                'name' => $lead->name,
+                'email' => $lead->email,
+                'phone' => $lead->phone,
+                'assigned_to' => $lead->assigned_to ?: auth()->id(),
+                'tier' => 'Silver',
+                'status' => 'active',
+                'notes' => $notes,
+            ]);
+
+            $lead->customer_id = $customer->id;
+            $lead->stage = 'Won';
+            $lead->save();
+
+            \App\Models\CrmActivity::create([
+                'lead_id' => $lead->id,
+                'customer_id' => $customer->id,
+                'user_id' => auth()->id(),
+                'customer_name' => $lead->name,
+                'type' => 'Note',
+                'subject' => 'Switched to customer',
+                'body' => "Converted to customer #{$customer->id}.",
+                'activity_date' => now(),
+                'channel' => 'System',
+            ]);
+
+            return $this->responseWithSuccess('Lead switched to customer successfully.');
+        });
+    }
+
     public function delete($id)
     {
         try {

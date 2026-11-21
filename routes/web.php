@@ -248,6 +248,7 @@ Route::middleware('auth')->group(function () {
     Route::get('crm/leads/{id}/edit', [LeadController::class, 'edit'])->name('crm.leads.edit')->middleware('hasPermission:lead_update');
     Route::put('crm/leads/{id}', [LeadController::class, 'update'])->name('crm.leads.update')->middleware('hasPermission:lead_update');
     Route::delete('crm/leads/{id}', [LeadController::class, 'delete'])->name('crm.leads.delete')->middleware('hasPermission:lead_delete');
+    Route::post('crm/leads/{id}/convert-customer', [LeadController::class, 'convertCustomer'])->name('crm.leads.convert.customer')->middleware(['hasPermission:lead_update', 'hasPermission:customer_create']);
     // Convert a flight lead into a real FlightBooking (pre-filled from the lead).
     Route::get('crm/leads/{id}/convert-flight', [LeadController::class, 'convertFlight'])->name('crm.leads.convert.flight')->middleware('hasPermission:lead_update');
     Route::post('crm/leads/{id}/convert-flight', [LeadController::class, 'storeFlightBooking'])->name('crm.leads.store.flight')->middleware('hasPermission:lead_update');

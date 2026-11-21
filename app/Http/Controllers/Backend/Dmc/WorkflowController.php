@@ -200,7 +200,7 @@ class WorkflowController extends Controller
             }
         }
 
-        return ['options' => $options, 'presenter' => $this->repo, 'suppliers' => Supplier::orderBy('name')->get(['id', 'name']), 'paymentKey' => Str::uuid(),
+        return ['options' => $options, 'presenter' => $this->repo, 'suppliers' => Supplier::orderBy('name')->get(['id', 'name', 'type']), 'paymentKey' => Str::uuid(),
             'operationsManagers' => User::orderBy('name')->get(['id', 'name', 'permissions', 'status'])->filter(fn ($user) => $user->isAdminUser() && $user->can_access('dmc_operations_update') && $user->status === Status::ACTIVE)];
     }
 }

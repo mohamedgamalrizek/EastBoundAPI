@@ -14,6 +14,8 @@ interface LeadInterface
 
     public function update($request, $id);
 
+    public function convertCustomer($id);
+
     public function delete($id);
 
     public function deleted();

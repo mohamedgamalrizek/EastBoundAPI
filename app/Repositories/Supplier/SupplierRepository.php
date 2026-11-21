@@ -11,8 +11,8 @@ use App\Repositories\Supplier\SupplierInterface;
 
 class SupplierRepository extends BaseRepository implements SupplierInterface
 {
-    /** Allowed option sets — mirror the suppliers migration. */
-    public const TYPES    = ['Airline', 'Hotel', 'Transport', 'Visa'];
+    /** Allowed supplier classifications and statuses. */
+    public const TYPES    = ['Airline', 'Hotel', 'Transport', 'Visa', 'Guide', 'Activity'];
     public const STATUSES = ['active', 'inactive'];
 
     public const CONTRACT_RATE_TYPES = ['Fixed', 'Commission', 'Credit', 'Net rate'];

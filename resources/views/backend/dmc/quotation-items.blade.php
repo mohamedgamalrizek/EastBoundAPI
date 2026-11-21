@@ -17,6 +17,21 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const table = document.querySelector('#quoteItems tbody');
+    const suppliers = @json($suppliers);
+    const serviceTypes = @json(\App\Models\Supplier::SERVICE_TYPES);
+    const filterVendors = function (row) {
+        const service = row.querySelector('[name$="[service_type]"]').value;
+        const select = row.querySelector('[name$="[supplier_id]"]');
+        const selected = select.value;
+        const matches = suppliers.filter(supplier => supplier.type === serviceTypes[service]);
+        select.replaceChildren(new Option(matches.length ? 'Not selected' : 'No vendors for this service', ''));
+        matches.forEach(supplier => select.add(new Option(supplier.name, supplier.id)));
+        select.value = matches.some(supplier => String(supplier.id) === selected) ? selected : '';
+    };
+    table.querySelectorAll('tr').forEach(filterVendors);
+    table.addEventListener('change', function (event) {
+        if (event.target.matches('[name$="[service_type]"]')) filterVendors(event.target.closest('tr'));
+    });
     let nextIndex = {{ count($quoteItems) }};
     const totals = function () {
         let cost = 0;
@@ -30,6 +45,7 @@ document.addEventListener('DOMContentLoaded', function () {
     };
     document.getElementById('addQuoteLine').addEventListener('click', function () {
         table.insertAdjacentHTML('beforeend', document.getElementById('quoteLineTemplate').innerHTML.replaceAll('__INDEX__', nextIndex++));
+        filterVendors(table.lastElementChild);
     });
     table.addEventListener('click', function (event) {
         if (event.target.matches('[data-remove-line]') && table.children.length > 1) {

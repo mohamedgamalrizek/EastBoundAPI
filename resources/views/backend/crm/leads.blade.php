@@ -25,7 +25,7 @@
                 <div class="table-responsive">
                     <table class="table table-responsive-sm">
                         <thead class="bg">
-                            <tr><th>Contact</th><th>Interest</th><th>Source</th><th>Language / Country</th><th>CSource</th><th>Travel Dates</th><th>Travelers</th><th>Budget</th><th>Stage</th><th>Owner</th><th>Action</th></tr>
+                            <tr><th>Contact</th><th>Interest</th><th>Source</th><th>Lang/Coun</th><th>CSource</th><th>Dates</th><th>Travelers</th><th>Budget</th><th>Stage</th><th>Owner</th><th>Action</th></tr>
                         </thead>
                         <tbody>
                             @forelse($leads as $key => $lead)
@@ -66,6 +66,16 @@
                                                 @endif
                                                 @if(hasPermission('lead_update'))
                                                 <a href="{{ route('crm.leads.edit', $lead->id) }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="fa fa-edit"></i></a>
+                                                @endif
+                                                @if(hasPermission('lead_update') && hasPermission('customer_create'))
+                                                    @if($lead->customer_id)
+                                                        <span class="badge badge-success">Customer</span>
+                                                    @else
+                                                        <form method="POST" action="{{ route('crm.leads.convert.customer', $lead->id) }}" class="d-inline">
+                                                            @csrf
+                                                            <button type="submit" class="btn btn-sm btn-outline-success">Switch to Customer</button>
+                                                        </form>
+                                                    @endif
                                                 @endif
                                                 @if(hasPermission('lead_delete'))
                                                 <a class="btn btn-sm btn-outline-danger" href="{{ route('crm.leads.delete', $lead->id) }}"

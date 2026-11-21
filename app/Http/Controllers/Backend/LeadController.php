@@ -143,6 +143,13 @@ class LeadController extends Controller
         return back()->with('danger', $result['message'])->withInput();
     }
 
+    public function convertCustomer($id)
+    {
+        $result = $this->repo->convertCustomer($id);
+
+        return back()->with($result['status'] ? 'success' : 'danger', $result['message']);
+    }
+
     public function delete($id)
     {
         $result = $this->repo->delete($id);

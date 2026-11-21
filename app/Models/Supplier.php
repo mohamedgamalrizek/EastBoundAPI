@@ -6,6 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class Supplier extends Model
 {
+    public const SERVICE_TYPES = [
+        'hotel' => 'Hotel',
+        'transport' => 'Transport',
+        'guide' => 'Guide',
+        'activity' => 'Activity',
+        'domestic_flight' => 'Airline',
+    ];
+
     protected $fillable = [
         'payment_terms', 'currency', 'bank_details', 'rating',
         'name', 'type', 'contact_person', 'phone', 'email', 'balance', 'status',
