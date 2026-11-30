@@ -21,6 +21,9 @@ class WorkflowRepository
 {
     public function display(Model $record, string $field, array $options = []): string
     {
+        if ($record instanceof \App\Models\Dmc\SalesOrder && $field === 'id') {
+            return $record->reference;
+        }
         $value = $record->{$field};
         if ($value instanceof \DateTimeInterface) {
             return $value->format(str_ends_with($field, '_at') ? 'Y-m-d H:i' : 'Y-m-d');
@@ -35,6 +38,9 @@ class WorkflowRepository
         $relation = $relations[$field] ?? Str::camel(preg_replace('/_id$/', '', $field));
         if ($value !== null && (isset($relations[$field]) || str_ends_with($field, '_id')) && method_exists($record, $relation)) {
             $related = $record->{$relation};
+            if ($related instanceof \App\Models\Dmc\SalesOrder) {
+                return $related->reference;
+            }
             if ($related instanceof Model) {
                 return '#'.$related->id.' '.($related->name ?? $related->title ?? $related->description ?? $related->reference ?? $related->customer_name ?? '');
             }

@@ -23,7 +23,7 @@
             <thead><tr><th>Reference</th>@foreach($columns as $column)<th>{{ $definition['fields'][$column]['label'] ?? \Illuminate\Support\Str::headline($column) }}</th>@endforeach<th>Details</th></tr></thead>
             <tbody>
                 @forelse($records as $record)
-                    <tr><td>#{{ $record->id }}</td>
+                    <tr><td>{{ $record instanceof \App\Models\Dmc\SalesOrder ? $record->reference : '#'.$record->id }}</td>
                         @foreach($columns as $column)
                             <td>{{ $presenter->display($record, $column, $options[$column] ?? []) }}</td>
                         @endforeach

@@ -15,6 +15,11 @@ class SalesOrder extends DmcModel
 
     protected $table = 'dmc_sales_orders';
 
+    public function getReferenceAttribute(): string
+    {
+        return (string) $this->id.($this->created_at ? '-'.$this->created_at->format('Y-m') : '');
+    }
+
     public function quotation()
     {
         return $this->belongsTo(Quotation::class);

@@ -212,6 +212,12 @@ Route::middleware('auth')->group(function () {
     Route::put('bookings/{id}', [BookingController::class, 'update'])->name('booking.update')->middleware('hasPermission:booking_update');
     Route::delete('bookings/{id}', [BookingController::class, 'delete'])->name('booking.delete')->middleware('hasPermission:booking_delete');
 
+    Route::get('customers/{id}/workspace', [\App\Http\Controllers\Backend\CustomerWorkspaceController::class, 'show'])->name('customer.workspace')->middleware('hasPermission:customer_read');
+    Route::post('customers/{id}/workspace/travelers', [\App\Http\Controllers\Backend\CustomerWorkspaceController::class, 'traveler'])->name('customer.workspace.traveler')->middleware(['hasPermission:customer_read', 'hasPermission:customer_update']);
+    Route::post('customers/{id}/workspace/documents', [\App\Http\Controllers\Backend\CustomerWorkspaceController::class, 'upload'])->name('customer.workspace.upload')->middleware(['hasPermission:customer_read', 'hasPermission:customer_update']);
+    Route::put('customers/{id}/workspace/documents/{document}', [\App\Http\Controllers\Backend\CustomerWorkspaceController::class, 'updateDocument'])->name('customer.workspace.document.update')->middleware(['hasPermission:customer_read', 'hasPermission:customer_update']);
+    Route::get('customers/{id}/workspace/documents/{document}', [\App\Http\Controllers\Backend\CustomerWorkspaceController::class, 'download'])->name('customer.workspace.download')->middleware('hasPermission:customer_read');
+
     // Customers (minimal CRUD — auth only)
     Route::get('customers', [CustomerController::class, 'index'])->name('customer.index')->middleware('hasPermission:customer_read');
     Route::get('customers/create', [CustomerController::class, 'create'])->name('customer.create')->middleware('hasPermission:customer_create');

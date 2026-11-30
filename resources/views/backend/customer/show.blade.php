@@ -17,6 +17,7 @@ Customer Details
     </div>
 
     @if($customer)
+    <a class="btn btn-primary mb-3" href="{{ route('customer.workspace', $customer->id) }}">Open Customer Workspace</a>
     @include('backend.dmc.customer-360')
     <div class="row">
         <div class="col-lg-4 mb-4">

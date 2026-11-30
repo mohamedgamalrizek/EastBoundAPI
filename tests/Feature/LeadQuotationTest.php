@@ -24,6 +24,7 @@ class LeadQuotationTest extends TestCase
         Schema::create('dmc_opportunities', function (Blueprint $table) {
             $table->id();
             $table->integer('lead_id');
+            $table->integer('assigned_to')->nullable();
             $table->string('stage');
         });
         DB::table('leads')->insert([['id' => 1, 'assigned_to' => 10], ['id' => 2, 'assigned_to' => 20]]);

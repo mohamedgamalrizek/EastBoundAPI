@@ -28,6 +28,9 @@
                 <div class="text-muted text-left mb-0" dir="auto">{!! nl2br(e($lead->notes)) !!}</div>
                 @endif
                 <div class="d-flex justify-content-center mt-3 tv-action-gap-md">
+                    @if($lead->customer_id && hasPermission('customer_read'))
+                        <a href="{{ route('customer.workspace', $lead->customer_id) }}" class="btn btn-sm btn-primary">Customer Details</a>
+                    @endif
                     @if($lead->phone)
                         <a href="tel:{{ $lead->phone }}" class="btn btn-sm btn-primary"><i class="fa fa-phone"></i> Call</a>
                     @endif

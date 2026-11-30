@@ -39,6 +39,28 @@ class WorkflowController extends Controller
         $quotationLead = null;
         $continueToQuotation = false;
         $formData = $this->formData($definition);
+        if ($request->filled('customer_id') && in_array($module, ['opportunities', 'quotations', 'contacts'])) {
+            $customer = \App\Models\Customer::findOrFail($request->integer('customer_id'));
+            if ($module === 'quotations') {
+                $opportunities = Dmc\Opportunity::where('customer_id', $customer->id)->whereNotIn('stage', ['Won', 'Lost'])->latest('id')->get();
+                if ($opportunities->isEmpty()) {
+                    return redirect()->route('dmc.opportunities.create', ['customer_id' => $customer->id]);
+                }
+                $record->opportunity_id = $opportunities->first()->id;
+                $formData['options']['opportunity_id'] = $opportunities->mapWithKeys(fn ($item) => [$item->id => '#'.$item->id.' '.$item->title])->all();
+            } else {
+                $record->customer_id = $customer->id;
+                $record->assigned_to = $customer->assigned_to ?: $request->user()->id;
+                if ($module === 'opportunities' && $request->user()->can_access('lead_read')) {
+                    $origin = \App\Models\Lead::where('customer_id', $customer->id)->latest('id')->first();
+                    $record->lead_id = $origin?->id;
+                    $record->title = $origin?->subject ?: 'Trip for '.$customer->name;
+                    $record->expected_value = $origin?->value ?? 0;
+                }
+                $formData['options']['customer_id'] = [$customer->id => $customer->name];
+            }
+        }
+
         if (in_array($module, ['quotations', 'opportunities']) && $request->filled('lead_id')) {
             $request->validate(['lead_id' => ['required', 'integer'], 'continue_to_quotation' => ['nullable', 'boolean']]);
             abort_unless($request->user()->can_access('lead_read'), 403);
@@ -60,6 +82,7 @@ class WorkflowController extends Controller
                 $continueToQuotation = $request->boolean('continue_to_quotation');
                 if ($continueToQuotation) abort_unless($request->user()->can_access('dmc_sales_create'), 403);
                 $record->lead_id = $quotationLead->id;
+                $record->customer_id = $quotationLead->customer_id;
                 $record->title = $quotationLead->interest ?: 'Opportunity for '.$quotationLead->name;
                 $record->assigned_to = $quotationLead->assigned_to ?: $request->user()->id;
                 $record->expected_value = $quotationLead->value;

@@ -61,7 +61,9 @@
                                                     data-url="{{ route('crm.leads.assign', $lead->id) }}" data-name="{{ $lead->name }}" data-assigned="{{ $lead->assigned_to }}"
                                                     title="Assign lead" aria-label="Assign {{ $lead->name }}"><i class="fa fa-user-plus" aria-hidden="true"></i></button>
                                                 @endif
-                                                @if(hasPermission('dmc_sales_create'))
+                                                @if($lead->customer_id && hasPermission('customer_read'))
+                                                <a href="{{ route('customer.workspace', $lead->customer_id) }}" class="btn btn-sm btn-outline-primary">Customer Details</a>
+                                                @elseif(!$lead->customer_id && hasPermission('dmc_sales_create'))
                                                 <a href="{{ route('dmc.quotations.create', ['lead_id' => $lead->id]) }}" class="btn btn-sm btn-outline-primary" title="Create quotation for {{ $lead->name }}"><i class="fa fa-file-text-o mr-1" aria-hidden="true"></i>Quotation</a>
                                                 @endif
                                                 @if(hasPermission('lead_update'))

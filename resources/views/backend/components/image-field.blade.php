@@ -34,8 +34,8 @@
     </label>
 @endif
 
-<small class="text-muted d-block">
-    Uploads are saved to <code>public/uploads/{{ $folder ?? 'cms' }}</code>.
-    Uploading a new file replaces the current one.
-</small>
+{{--<small class="text-muted d-block">--}}
+{{--    Uploads are saved to <code>public/uploads/{{ $folder ?? 'cms' }}</code>.--}}
+{{--    Uploading a new file replaces the current one.--}}
+{{--</small>--}}
 @error($textName) <small class="text-danger d-block">{{ $message }}</small> @enderror

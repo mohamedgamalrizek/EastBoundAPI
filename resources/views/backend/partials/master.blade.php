@@ -2,6 +2,21 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ strtoupper(defaultLanguage()->text_direction ?? 'LTR') === 'LTR' ? 'ltr' : 'rtl' }}">
 
 @include('backend.partials.header')
+<script>
+if (window.self !== window.top && window.name === 'customer-workspace-editor') {
+    document.documentElement.classList.add('customer-workspace-embedded');
+}
+</script>
+<style>
+.customer-workspace-embedded .nav-header,
+.customer-workspace-embedded .header,
+.customer-workspace-embedded .deznav,
+.customer-workspace-embedded .tv-sidebar,
+.customer-workspace-embedded .footer,
+.customer-workspace-embedded #backendSidebarBackdrop { display:none !important; }
+.customer-workspace-embedded .content-body { margin:0 !important; padding:16px !important; min-height:0 !important; }
+</style>
+
 
 {{-- <body class="tv-backend" dir="rtl"> --}}
 <body class="tv-backend" dir="{{ strtoupper(defaultLanguage()->text_direction ?? 'LTR') === 'LTR' ? 'ltr': 'rtl' }}">

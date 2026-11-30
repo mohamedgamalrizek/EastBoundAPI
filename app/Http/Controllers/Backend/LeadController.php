@@ -147,6 +147,11 @@ class LeadController extends Controller
     {
         $result = $this->repo->convertCustomer($id);
 
+        if ($result['status'] && hasPermission('customer_read')) {
+            $lead = \App\Models\Lead::findOrFail($id);
+            return redirect()->route('customer.workspace', $lead->customer_id)->with('success', $result['message']);
+        }
+
         return back()->with($result['status'] ? 'success' : 'danger', $result['message']);
     }
 

@@ -1,7 +1,7 @@
 @extends('backend.partials.master')
-@section('title') {{ $definition['title'] }} #{{ $record->id }} @endsection
+@section('title') {{ $definition['title'] }} {{ $record instanceof \App\Models\Dmc\SalesOrder ? $record->reference : '#'.$record->id }} @endsection
 @section('maincontent')
-<x-page :title="$definition['title'].' #'.$record->id" :breadcrumb="['DMC', $definition['title']]">
+<x-page :title="$definition['title'].' '.($record instanceof \App\Models\Dmc\SalesOrder ? $record->reference : '#'.$record->id)" :breadcrumb="['DMC', $definition['title']]">
     <x-slot:action>
         @if(in_array($module, ['quotations', 'rfqs', 'vendor-orders']))<a class="btn btn-outline-primary" href="{{ route('dmc.document.'.$module, $record->id) }}">Download PDF</a>@endif
         <a class="btn btn-light" href="{{ route('dmc.'.$module.'.index') }}">Back to list</a>
