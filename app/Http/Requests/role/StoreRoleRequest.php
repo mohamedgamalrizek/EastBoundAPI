@@ -23,9 +23,9 @@ class StoreRoleRequest extends FormRequest
     {
         return [
             'name'          => ['required', 'string', 'unique:roles,name', 'max:60'],
-            'status'        => ['required', 'numeric'],
+            'status'        => ['required', \Illuminate\Validation\Rule::in(array_keys(config('site.status.default')))],
             'permissions'   => ['required', 'array', 'min:1'],
-            'permissions.*' => ['string'],
+            'permissions.*' => ['required', 'string', 'distinct', \Illuminate\Validation\Rule::in(\App\Models\Permission::whereNotIn('attribute', \App\Support\DmcModules::EXCLUDED)->get()->flatMap(fn ($permission) => array_values($permission->keywords ?? []))->all())],
         ];
     }
 

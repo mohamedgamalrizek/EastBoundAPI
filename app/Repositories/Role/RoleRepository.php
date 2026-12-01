@@ -31,7 +31,28 @@ class RoleRepository implements RoleInterface
 
     public function permissions()
     {
-        return Permission::whereNotIn('attribute', \App\Support\DmcModules::EXCLUDED)->get();
+        // Keep the same business-first order on both create and edit screens.
+        $order = array_flip([
+            'leads', 'customers', 'crm',
+            'opportunities', 'dmc_sales', 'dmc_sales_approval', 'bookings', 'packages',
+            'accounting', 'agent_finance', 'report',
+            'dmc_operations', 'dmc_procurement', 'supplier', 'tour', 'hotel', 'transport',
+            'dmc_marketing', 'campaign', 'task', 'todo', 'support', 'hr', 'branch',
+            'dashboard', 'customer_portal', 'agent_portal', 'staff_portal', 'cms',
+        ]);
+        $settings = array_flip([
+            'users', 'roles', 'profile', 'account_security', 'activity_logs', 'route',
+            'saas', 'language', 'language_settings', 'general_settings', 'storage_settings',
+            'mail_settings', 'sms_settings', 'payment_settings', 'recaptcha_settings',
+        ]);
+
+        return Permission::whereNotIn('attribute', \App\Support\DmcModules::EXCLUDED)->get()
+            ->sortBy(fn (Permission $permission) => [
+                $order[$permission->attribute] ?? (isset($settings[$permission->attribute])
+                    ? 1000 + $settings[$permission->attribute]
+                    : (str_ends_with($permission->attribute ?? '', '_settings') ? 2000 : 500)),
+                $permission->attribute,
+            ])->values();
     }
 
     public function all(int $paginate = null, int $status = null)

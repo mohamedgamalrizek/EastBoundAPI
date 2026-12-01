@@ -28,7 +28,7 @@
                         <div class="form-row">
                             <div class="col-12 col-md-6 form-group">
                                 <label class=" label-style-1" for="name">{{ ___('label.name') }}</label> <span class="text-danger">*</span>
-                                <input id="name" type="text" name="name" placeholder="{{ ___('placeholder.enter_role_name') }}" autocomplete="off" class="form-control input-style-1" value="{{old('name')}}" require>
+                                <input id="name" type="text" name="name" placeholder="{{ ___('placeholder.enter_role_name') }}" autocomplete="off" class="form-control input-style-1" value="{{old('name')}}" required>
                                 @error('name')
                                 <small class="text-danger mt-2">{{ $message }}</small>
                                 @enderror
@@ -48,40 +48,7 @@
                                 @error('permissions')
                                 <small class="text-danger d-block mb-2">{{ $message }}</small>
                                 @enderror
-                                <table class="table border permission-table">
-                                    <thead>
-                                        <tr>
-                                            <th>{{ ___('label.modules') }}</th>
-                                            <th>{{ ___('label.permissions') }}</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach ($permissions as $permission )
-                                        <tr>
-                                            <td>
-                                                <input type="checkbox" id="module_{{ $permission->attribute }}" class="module-toggle">
-                                                <label for="module_{{ $permission->attribute }}">{{ ___('permissions.'.$permission->attribute) }}</label>
-                                            </td>
-                                            <td>
-                                                @if($permission->attribute === 'opportunities')
-                                                    <p class="text-muted small">View assigned only opens Opportunities for assigned leads. View All opens all opportunities and takes priority if both are selected. Neither selected hides the page. Create and Update are independent. Opportunities without a lead follow their own assignee.</p>
-                                                @endif
-                                                @if($permission->attribute === 'leads')
-                                                    <p class="text-muted small">Read/Create/Update/Delete control actions. Without View All, users can access only leads assigned to their account. Assign allows changing ownership. Restore and Force Delete are separate permissions.</p>
-                                                @endif
-                                                <div class="row mt-1">
-                                                    @foreach ($permission->keywords as $key=>$keyword)
-                                                    <div class="col-12 col-md-3">
-                                                        <input type="checkbox" id="{{ $keyword }}" class="read common-key" name="permissions[]" value="{{ $keyword }}" @checked(in_array($keyword, old('permissions', [])))>
-                                                        <label for="{{ $keyword }}">{{ ___("permissions.{$key}") }}</label>
-                                                    </div>
-                                                    @endforeach
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
+                                @include('backend.role.permission-picker', ['selectedPermissions' => session()->hasOldInput() ? old('permissions', []) : ($role->permissions ?? [])])
                             </div>
                         </div>
 

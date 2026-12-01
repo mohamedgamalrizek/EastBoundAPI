@@ -1,40 +1,31 @@
 "use strict";
 $(document).ready(function () {
-    // Keep a module's master checkbox in sync with its individual permissions.
-    function syncModuleToggle($row) {
-        var $keys = $row.find(".common-key");
-        var $toggle = $row.find(".module-toggle");
-        $toggle.prop("checked", $keys.length > 0 && $keys.filter(":checked").length === $keys.length);
+    function rowFor(element) {
+        return $(element).closest('[data-permission-module], tr');
     }
-
-    // Master checkbox: check/uncheck every permission in the module row.
-    $(document).on("change", ".module-toggle", function () {
-        var checked = $(this).is(":checked");
-        $(this).closest("tr").find(".common-key").prop("checked", checked);
+    function sync($row) {
+        var $keys = $row.find('.common-key');
+        var count = $keys.filter(':checked').length;
+        $row.find('.module-toggle').prop('checked', count > 0 && count === $keys.length)
+            .prop('indeterminate', count > 0 && count < $keys.length);
+        $row.find('.module-count').text('(' + count + '/' + $keys.length + ')');
+        $('#permission-count').text($('.permission-picker .common-key:checked').length);
+    }
+    $(document).on('change', '.module-toggle', function () {
+        var $row = rowFor(this);
+        $row.find('.common-key').prop('checked', this.checked);
+        sync($row);
     });
-
-    // Permission dependency rules + master sync.
-    $(document).on("change", ".common-key", function () {
-        var $row = $(this).closest("tr");
-        var value = $(this).val().split("_");
-
-        if (value[1] === "read" || value[0] === "manage") {
-            // Unchecking "read" clears the whole module — it gates the others.
-            if (!$(this).is(":checked")) {
-                $row.find(".common-key").prop("checked", false);
-            }
-        } else {
-            // Any other permission implies "read" access.
-            if ($(this).is(":checked")) {
-                $row.find(".common-key").first().prop("checked", true);
-            }
-        }
-
-        syncModuleToggle($row);
-    });
-
-    // Reflect the initial state on load (e.g. the edit screen).
-    $(".permission-table tbody tr").each(function () {
-        syncModuleToggle($(this));
+    $(document).on('change', '.common-key', function () { sync(rowFor(this)); });
+    $('.permission-table [data-permission-module], .permission-table tbody tr').each(function () { sync($(this)); });
+    $('#permission-search').on('input', function () {
+        var query = this.value.trim().toLocaleLowerCase();
+        var visible = 0;
+        $('[data-permission-module]').each(function () {
+            var match = $(this).text().toLocaleLowerCase().includes(query);
+            this.hidden = !match;
+            if (match) visible++;
+        });
+        $('#permission-empty').prop('hidden', visible !== 0);
     });
 });

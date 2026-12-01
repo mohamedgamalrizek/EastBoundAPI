@@ -24,9 +24,9 @@ class UpdateRoleRequest extends FormRequest
         return [
             'id'            => ['required', 'exists:roles,id'],
             'name'          => ['required', 'string', 'max:60', 'unique:roles,name,' . $this->input('id')],
-            'status'        => ['required', 'numeric'],
+            'status'        => ['required', \Illuminate\Validation\Rule::in(array_keys(config('site.status.default')))],
             'permissions'   => ['required', 'array', 'min:1'],
-            'permissions.*' => ['string'],
+            'permissions.*' => ['required', 'string', 'distinct', \Illuminate\Validation\Rule::in(\App\Models\Permission::whereNotIn('attribute', \App\Support\DmcModules::EXCLUDED)->get()->flatMap(fn ($permission) => array_values($permission->keywords ?? []))->all())],
         ];
     }
 
